@@ -1,0 +1,224 @@
+<style>
+mark.hl { background: #fff176; color: inherit; padding: 0; cursor: pointer; border-radius: 2px; }
+mark.hl:hover { background: #ffe94d; }
+#hl-button, #hl-clear {
+  position: absolute; z-index: 1000; display: none;
+  font: 13px sans-serif; padding: 4px 10px; border-radius: 14px;
+  border: 1px solid #333; background: white; color: #222; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+#hl-clear { position: fixed; right: 16px; bottom: 16px; }
+
+#notes-toggle {
+  position: fixed; right: 16px; bottom: 56px; z-index: 1000;
+  font: 13px sans-serif; padding: 6px 12px; border-radius: 16px;
+  border: 1px solid #333; background: white; color: #222; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+#notes-panel {
+  position: fixed; right: 16px; bottom: 96px; z-index: 1000; display: none;
+  width: 300px; max-width: calc(100vw - 32px); padding: 10px 12px;
+  background: white; border: 1px solid #ccc; border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.18); font: 13px sans-serif;
+}
+#notes-panel textarea {
+  width: 100%; height: 180px; box-sizing: border-box; resize: vertical;
+  font: 14px/1.4 sans-serif; padding: 8px; border: 1px solid #ccc; border-radius: 6px;
+}
+#notes-panel .notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+#notes-panel .notes-close { border: none; background: none; font-size: 18px; cursor: pointer; color: #555; }
+#notes-panel .notes-hint { color: #777; margin-top: 4px; }
+
+#hl-tip {
+  position: fixed; right: 16px; bottom: 96px; z-index: 1001; width: 260px; max-width: calc(100vw - 32px);
+  padding: 12px 14px; background: #222; color: white; border-radius: 8px;
+  font: 13px/1.45 sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+}
+#hl-tip button {
+  margin-top: 8px; font: 13px sans-serif; padding: 4px 12px; border-radius: 14px;
+  border: none; background: white; color: #222; cursor: pointer;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Text readers can highlight: paragraphs, list items and headings in the main text,
+  // but not inside the interactive cells, which redraw themselves.
+  const root = document.querySelector("#quarto-document-content") || document.querySelector("main") || document.body;
+  const blockSelector = "p, li, h2, h3, h4";
+  const isExcluded = el => !!el.closest(".cell, .cell-output-display, .observablehq, svg, button, #hl-button, #hl-clear");
+  const blocks = () => [...root.querySelectorAll(blockSelector)].filter(b => !isExcluded(b) && !b.querySelector(blockSelector));
+  const key = "macrotrilemma-highlights:" + location.pathname;
+
+  const load = () => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
+  const store = data => { try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {} };
+
+  // All text nodes inside an element, in reading order
+  const textNodes = el => {
+    const out = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) out.push(walker.currentNode);
+    return out;
+  };
+
+  // Wrap characters [start, end) of one text node in a highlight
+  const wrapPart = (node, start, end) => {
+    if (end <= start) return;
+    let target = node;
+    if (start > 0) target = target.splitText(start);
+    if (end - start < target.length) target.splitText(end - start);
+    const mark = document.createElement("mark");
+    mark.className = "hl";
+    target.parentNode.insertBefore(mark, target);
+    mark.appendChild(target);
+  };
+
+  // Save: record which character ranges of each block are highlighted
+  const save = () => {
+    const data = {};
+    blocks().forEach((b, i) => {
+      let pos = 0, ranges = [];
+      for (const t of textNodes(b)) {
+        const len = t.length;
+        if (t.parentNode.closest("mark.hl")) {
+          const last = ranges[ranges.length - 1];
+          if (last && last[1] === pos) last[1] = pos + len; else ranges.push([pos, pos + len]);
+        }
+        pos += len;
+      }
+      if (ranges.length) data[i] = ranges;
+    });
+    store(data);
+    updateClear();
+  };
+
+  // Restore saved highlights when the page loads
+  const restore = () => {
+    const data = load(), list = blocks();
+    for (const [i, ranges] of Object.entries(data)) {
+      const b = list[+i];
+      if (!b) continue;
+      for (const [s, e] of ranges) {
+        // A range may cover several text nodes; wrap each uncovered part in turn
+        let changed = true, pos;
+        while (changed) {
+          changed = false;
+          pos = 0;
+          for (const t of textNodes(b)) {
+            const len = t.length, a = Math.max(s, pos), z = Math.min(e, pos + len);
+            if (a < z && !t.parentNode.closest("mark.hl")) { wrapPart(t, a - pos, z - pos); changed = true; break; }
+            pos += len;
+          }
+        }
+      }
+    }
+    updateClear();
+  };
+
+  // The floating "Highlight" button and the "Clear highlights" button
+  const btn = document.createElement("button");
+  btn.id = "hl-button"; btn.textContent = "Highlight";
+  const clear = document.createElement("button");
+  clear.id = "hl-clear"; clear.textContent = "Clear highlights";
+  document.body.append(btn, clear);
+
+  const updateClear = () => { clear.style.display = root.querySelector("mark.hl") ? "block" : "none"; };
+
+  const selectedRange = () => {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    const node = range.commonAncestorContainer;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (!root.contains(el) || isExcluded(el)) return null;
+    return range;
+  };
+
+  document.addEventListener("mouseup", e => {
+    if (e.target === btn) return;
+    setTimeout(() => {
+      const range = selectedRange();
+      if (!range) { btn.style.display = "none"; return; }
+      const r = range.getBoundingClientRect();
+      btn.style.left = (window.scrollX + r.left + r.width / 2 - 40) + "px";
+      btn.style.top = (window.scrollY + r.top - 36) + "px";
+      btn.style.display = "block";
+    }, 0);
+  });
+
+  btn.addEventListener("mousedown", e => e.preventDefault());
+  btn.addEventListener("click", () => {
+    const range = selectedRange();
+    btn.style.display = "none";
+    if (!range) return;
+    const allowed = new Set(blocks());
+    const parts = [];
+    for (const b of allowed) {
+      if (!range.intersectsNode(b)) continue;
+      for (const t of textNodes(b)) {
+        if (!range.intersectsNode(t) || t.parentNode.closest("mark.hl")) continue;
+        const start = t === range.startContainer ? range.startOffset : 0;
+        const end = t === range.endContainer ? range.endOffset : t.length;
+        if (end > start && t.data.slice(start, end).trim()) parts.push([t, start, end]);
+      }
+    }
+    parts.forEach(([t, s, e]) => wrapPart(t, s, e));
+    window.getSelection().removeAllRanges();
+    save();
+  });
+
+  // Click a highlight to remove it
+  root.addEventListener("click", e => {
+    const mark = e.target.closest("mark.hl");
+    if (!mark || window.getSelection().toString()) return;
+    const parent = mark.parentNode;
+    while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+    mark.remove();
+    parent.normalize();
+    save();
+  });
+
+  clear.addEventListener("click", () => {
+    root.querySelectorAll("mark.hl").forEach(mark => {
+      const parent = mark.parentNode;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      mark.remove();
+      parent.normalize();
+    });
+    save();
+  });
+
+  // Notes: one note box shared by all pages, saved in the reader's browser
+  const notesKey = "macrotrilemma-notes";
+  const toggle = document.createElement("button");
+  toggle.id = "notes-toggle"; toggle.textContent = "📝 My Notes";
+  const panel = document.createElement("div");
+  panel.id = "notes-panel";
+  panel.innerHTML =
+    '<div class="notes-head"><b>My Notes</b><button class="notes-close" aria-label="Close notes">×</button></div>' +
+    '<textarea placeholder="Write anything you want to remember..."></textarea>' +
+    '<div class="notes-hint">Saved automatically. Your notes stay with you on every page.</div>';
+  document.body.append(toggle, panel);
+  const area = panel.querySelector("textarea");
+  try { area.value = localStorage.getItem(notesKey) || ""; } catch (e) {}
+  area.addEventListener("input", () => { try { localStorage.setItem(notesKey, area.value); } catch (e) {} });
+  const setOpen = open => { panel.style.display = open ? "block" : "none"; if (open) area.focus(); };
+  toggle.addEventListener("click", () => setOpen(panel.style.display !== "block"));
+  panel.querySelector(".notes-close").addEventListener("click", () => setOpen(false));
+
+  // First-visit tip so readers know about highlighting and notes
+  const tipKey = "macrotrilemma-tip-seen";
+  let seen = false;
+  try { seen = localStorage.getItem(tipKey) === "yes"; } catch (e) {}
+  if (!seen) {
+    const tip = document.createElement("div");
+    tip.id = "hl-tip";
+    tip.innerHTML = '<b>Tip:</b> Select any text to <mark class="hl" style="cursor:default; color:#222; padding: 0 2px;">highlight</mark> it, and use the note box as you wish. Both are saved as you go.<br><button>Got it</button>';
+    document.body.append(tip);
+    const dismiss = () => { tip.remove(); try { localStorage.setItem(tipKey, "yes"); } catch (e) {} };
+    tip.querySelector("button").addEventListener("click", dismiss);
+    toggle.addEventListener("click", dismiss);
+  }
+
+  restore();
+});
+</script>

@@ -1,0 +1,133 @@
+---
+title: "🇹🇷 The trilemma in practice: Turkey's story"
+---
+
+```{ojs}
+data = (await FileAttachment("data/turkey.csv").csv()).map(d => ({
+  date: d3.utcParse("%Y-%m")(d.date),
+  policy_rate: +d.policy_rate,
+  inflation: +d.inflation,
+  usd_try: +d.usd_try,
+  lira_loss: +d.lira_loss
+}))
+```
+
+Turkey is a clear example of one side of the triangle. It lets money move freely in and out of the country, and its central bank sets interest rates for its own goals. That means Turkey has to give up on a stable exchange rate.
+
+You can see the result in the data. In 2018, one US dollar cost about 4 Turkish lira; today it costs about 50. Over the same years, inflation (how fast prices are rising, usually measured as the percentage increase over the past year) climbed to over 80% a year at its peak in 2022.
+
+*The charts below show Turkey's interest rate, inflation and the lira's loss in value from 2018 to now. The sections after them follow Turkey's interest-rate and currency related decisions, in order.*
+
+```{ojs}
+staticCharts = {
+  const specs = [
+    {key: "policy_rate", title: "Policy rate (%)", color: "#1f4e79", curve: "step-after",
+     note: "The interest rate set by Turkey's central bank: its main tool for steering the economy."},
+    {key: "inflation", title: "Inflation, annual (%)", color: "#c0392b", curve: "linear",
+     note: "How fast prices are rising. Compare it with the policy rate: when inflation is higher, saving in lira loses money."},
+    {key: "lira_loss", title: "Lira's loss in value against the dollar, past year (%)", color: "#2e8b57", curve: "linear",
+     note: "How much value the lira lost against the US dollar over the past year. Higher means the lira is falling faster."}
+  ];
+  const wrap = html`<div></div>`;
+  for (const s of specs) {
+    wrap.append(html`<div style="font: 13px/1.4 sans-serif; color: #555; margin: 14px 0 0 0;"><b style="color: #222;">${s.title}</b><br>${s.note}</div>`);
+    wrap.append(Plot.plot({
+      width, height: 160, marginLeft: 55, marginTop: 20,
+      x: {type: "utc", domain: d3.extent(data, d => d.date), label: null},
+      y: {label: null, grid: true},
+      marks: [
+        Plot.ruleY([0]),
+        Plot.lineY(data, {x: "date", y: s.key, stroke: s.color, strokeWidth: 2, curve: s.curve})
+      ]
+    }));
+  }
+  return wrap;
+}
+```
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
+[Step 1 · 2018]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Defending the lira]{style="font-size: 18px; font-weight: bold;"}
+
+**What Turkey wanted:** To stop a sudden fall in the lira.\
+**What it decided:** Raised interest rates sharply, to 24%.
+
+**What the charts show:** The lira's loss peaked in late 2018, then got smaller through 2019.
+
+**What happened:** Money stopped rushing out and the lira steadied, but loans became expensive and the economy slowed.
+
+::: {style="border-top: 1px solid #e5e0cc; padding-top: 8px;"}
+**What the trilemma says:** Turkey protected the lira by setting rates to defend it, giving up control over interest rates.
+:::
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
+[Step 2 · 2021]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Betting on low rates]{style="font-size: 18px; font-weight: bold;"}
+
+**What Turkey wanted:** Faster growth and cheaper loans. The government argued low rates would also bring prices down.\
+**What it decided:** Cut rates from 19% to 14%, even though prices were already rising fast.
+
+**What the charts show:** As rates were cut, the lira's loss grew: the green line rises steeply toward the end of 2021.
+
+**What happened:** Saving in lira stopped paying off, people switched to dollars, and the lira fell sharply.
+
+::: {style="border-top: 1px solid #e5e0cc; padding-top: 8px;"}
+**What the trilemma says:** Turkey used its control over rates, so the currency had to give way.
+:::
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
+[Step 3 · Late 2021]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[A workaround]{style="font-size: 18px; font-weight: bold;"}
+
+**What Turkey wanted:** To stop the lira's fall without raising rates.\
+**What it decided:** Launched a savings protection scheme (a 2021 Turkish program, known as KKM, that paid savers extra if the lira fell, so they would keep their money in lira), promising to cover savers' losses if the lira fell.
+
+**What the charts show:** Prices did not stop rising after the scheme started: the red line keeps climbing through early 2022.
+
+**What happened:** The lira steadied for a while, but the promise became very expensive.
+
+::: {style="border-top: 1px solid #e5e0cc; padding-top: 8px;"}
+**What the trilemma says:** An attempt to have all three goals at once, which the trilemma says can't last.
+:::
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
+[Step 4 · 2022]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[The cost]{style="font-size: 18px; font-weight: bold;"}
+
+**What Turkey wanted:** To keep growth going with low rates.\
+**What it decided:** Kept cutting rates, down to 9%.
+
+**What the charts show:** Rates stayed between 9% and 14%, while inflation climbed past 80%. Saving in lira lost money.
+
+**What happened:** Prices rose over 80% in a year, so savings and wages bought much less.
+
+::: {style="border-top: 1px solid #e5e0cc; padding-top: 8px;"}
+**What the trilemma says:** A weaker lira made imports pricier, pushing prices even higher: the cost of giving up a stable currency.
+:::
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
+[Step 5 · 2023 onward]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Changing course]{style="font-size: 18px; font-weight: bold;"}
+
+**What Turkey wanted:** To bring prices under control and rebuild trust in the lira.\
+**What it decided:** A new economic team raised rates sharply, eventually to 50%.
+
+**What the charts show:** From 2024, the lira's loss falls, then levels off much lower. The lira is still losing value, but more slowly.
+
+**What happened:** The lira kept falling, but more slowly, and inflation came down.
+
+::: {style="border-top: 1px solid #e5e0cc; padding-top: 8px;"}
+**What the trilemma says:** Turkey went back to using rates to protect its currency. It works, but slowly.
+:::
+:::
+
+### ₺ What Turkey's story shows about the trilemma
+
+Turkey's experience shows the trilemma working in real life. Because Turkey let money move freely and set its own interest rates, it could not also keep its currency stable. Every interest-rate decision showed up in the value of the lira:
+
+- When rates were **below inflation**, saving in lira lost money, so people moved into dollars and the lira fell quickly.
+- When rates were **above inflation**, saving in lira paid off, so people kept their money in lira and the lira fell more slowly.

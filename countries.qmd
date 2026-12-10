@@ -1,0 +1,101 @@
+---
+title: " 🌍 Other countries, different choices"
+---
+
+Every country faces the trilemma, but not every country makes the same choice. Below, you can read how four countries handle their currency, their money flows and their interest rates, and see where each one sits on the triangle.
+
+```{ojs}
+countriesStatic = {
+  const corners = {
+    stable: {x: 220, y: 78,  lines: ["Stable", "exchange rate"],        dy: -44},
+    money:  {x: 62,  y: 340, lines: ["Free movement", "of money"],      dy: 34},
+    rates:  {x: 378, y: 340, lines: ["Control over", "interest rates"], dy: 34}
+  };
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, text) => {
+    const e = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text) e.textContent = text;
+    return e;
+  };
+  const svg = el("svg", {viewBox: "-30 0 500 410", width: "100%", style: "display: block; max-width: 460px; margin: 0 auto; font-family: sans-serif;"});
+  const center = {x: 220, y: 253};
+  const sides = {rates: ["stable", "money"], money: ["stable", "rates"], stable: ["money", "rates"]};
+  for (const [a, b] of Object.values(sides).map(e => e.map(k => corners[k])))
+    svg.append(el("line", {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "#999", "stroke-width": 4, "stroke-linecap": "round"}));
+  for (const c of Object.values(corners)) {
+    svg.append(el("circle", {cx: c.x, cy: c.y, r: 11, fill: "#1f4e79"}));
+    const label = el("text", {x: c.x, y: c.y + c.dy, "text-anchor": "middle", "font-size": 15, "font-weight": "bold", fill: "#222"});
+    c.lines.forEach((t, i) => label.append(el("tspan", {x: c.x, dy: i === 0 ? 0 : 18}, t)));
+    svg.append(label);
+  }
+  const pointOn = (givesUp, t) => {
+    const [a, b] = sides[givesUp].map(k => corners[k]);
+    const px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t;
+    const len = Math.hypot(px - center.x, py - center.y);
+    return {px, py, ox: (px - center.x) / len, oy: (py - center.y) / len};
+  };
+  const labelAt = (p, lines, color, dist = 16) => {
+    const lx = p.px + p.ox * dist, ly = p.py + p.oy * dist + 4;
+    const anchor = p.ox < -0.3 ? "end" : p.ox > 0.3 ? "start" : "middle";
+    const label = el("text", {x: lx, y: ly, "text-anchor": anchor, "font-size": 13, "font-weight": "bold", fill: color});
+    lines.forEach((t, k) => label.append(el("tspan", {x: lx, dy: k === 0 ? 0 : 15}, t)));
+    svg.append(label);
+  };
+  { const p = pointOn("rates", 0.38); svg.append(el("circle", {cx: p.px, cy: p.py, r: 6, fill: "#c0392b", stroke: "white", "stroke-width": 2})); labelAt(p, ["Hong Kong"], "#c0392b"); }
+  { const p = pointOn("money", 0.5); svg.append(el("circle", {cx: p.px, cy: p.py, r: 6, fill: "#c0392b", stroke: "white", "stroke-width": 2})); labelAt(p, ["China"], "#c0392b"); }
+  { const p = pointOn("stable", 0.5); svg.append(el("circle", {cx: p.px, cy: p.py, r: 6, fill: "#c0392b", stroke: "white", "stroke-width": 2})); labelAt(p, ["United States"], "#c0392b"); }
+  { const p = pointOn("rates", 0.7); svg.append(el("circle", {cx: p.px, cy: p.py, r: 6, fill: "#c0392b", stroke: "white", "stroke-width": 2})); labelAt(p, ["Switzerland", "(2011–15)"], "#c0392b"); }
+  return svg;
+}
+```
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #1f4e79; background: #f6f6f6; border-radius: 4px;"}
+[Example 1 of 4]{style="color: #666; font-size: 13px;"}\
+[Hong Kong]{style="font-size: 17px; font-weight: bold;"}
+
+Hong Kong's government has promised that 7.8 Hong Kong dollars will always buy 1 US dollar, and it has kept that promise since 1983. People in Hong Kong can buy foreign stocks, keep savings in bank accounts abroad, or bring money home without any restrictions.
+
+**Keeps:** stable exchange rate + free movement of money\
+**Gives up:** control over interest rates
+
+To keep its promise, Hong Kong's interest rates have to follow US rates. When investors bet against the Hong Kong dollar in 1998, Hong Kong kept the promise, and its interest rates shot up.
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #1f4e79; background: #f6f6f6; border-radius: 4px;"}
+[Example 2 of 4]{style="color: #666; font-size: 13px;"}\
+[China]{style="font-size: 17px; font-weight: bold;"}
+
+In China, people can exchange only a limited amount of yuan (China's currency, also called the renminbi) for foreign currency each year, and companies need government approval to invest large sums abroad. China's central bank raises or lowers its key rate based on what the Chinese economy needs, and the yuan is kept within a narrow range against the US dollar.
+
+**Keeps:** stable exchange rate + control over interest rates\
+**Gives up:** free movement of money
+
+By limiting how much money can leave, China can set interest rates for its own economy without its currency falling as savers look for better returns elsewhere.
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #1f4e79; background: #f6f6f6; border-radius: 4px;"}
+[Example 3 of 4]{style="color: #666; font-size: 13px;"}\
+[United States]{style="font-size: 17px; font-weight: bold;"}
+
+Anyone can buy US stocks, or move dollars to and from banks abroad, without limits. The US central bank raises or lowers its key rate depending on jobs and prices in the US. How many euros or yen one dollar buys can change a lot from one year to the next.
+
+**Keeps:** free movement of money + control over interest rates\
+**Gives up:** stable exchange rate
+
+The dollar can rise or fall against other currencies, sometimes by a lot in a single year. The US accepts this in exchange for setting its own rates.
+:::
+
+::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #1f4e79; background: #f6f6f6; border-radius: 4px;"}
+[Example 4 of 4]{style="color: #666; font-size: 13px;"}\
+[Switzerland (2011–15)]{style="font-size: 17px; font-weight: bold;"}
+
+From 2011 to 2015, Switzerland's central bank promised that its franc (Switzerland's currency) would not rise above a set value against the euro, and it bought euros whenever needed to keep that promise. People and businesses could move savings in and out of Switzerland without restrictions.
+
+**Keeps:** stable exchange rate + free movement of money\
+**Gives up:** control over interest rates
+
+Holding the franc steady meant Switzerland's interest rates had to serve that goal, not its own economy. In 2015, it stopped holding the franc steady, and the franc jumped sharply in a single day. Switzerland had switched sides: it now gives up a stable exchange rate instead.
+:::
+
+No country has all three. Each one gives up a different goal, depending on what it values most.
