@@ -46,7 +46,7 @@ staticCharts = {
 ```
 
 ::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
-[Step 1 · 2018]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Phase 1 · 2018]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
 [Defending the lira]{style="font-size: 18px; font-weight: bold;"}
 
 **What Turkey wanted:** To stop a sudden fall in the lira.\
@@ -62,7 +62,7 @@ staticCharts = {
 :::
 
 ::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
-[Step 2 · 2021]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Phase 2 · 2021]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
 [Betting on low rates]{style="font-size: 18px; font-weight: bold;"}
 
 **What Turkey wanted:** Faster growth and cheaper loans. The government argued low rates would also bring prices down.\
@@ -78,7 +78,7 @@ staticCharts = {
 :::
 
 ::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
-[Step 3 · Late 2021]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Phase 3 · Late 2021]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
 [A workaround]{style="font-size: 18px; font-weight: bold;"}
 
 **What Turkey wanted:** To stop the lira's fall without raising rates.\
@@ -94,7 +94,7 @@ staticCharts = {
 :::
 
 ::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
-[Step 4 · 2022]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Phase 4 · 2022]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
 [The cost]{style="font-size: 18px; font-weight: bold;"}
 
 **What Turkey wanted:** To keep growth going with low rates.\
@@ -110,7 +110,7 @@ staticCharts = {
 :::
 
 ::: {style="margin: 18px 0; padding: 14px 16px; border-left: 4px solid #f2c94c; background: #fbfaf5; border-radius: 4px;"}
-[Step 5 · 2023 onward]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
+[Phase 5 · 2023 onward]{style="color: #8a6d00; font-size: 13px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.04em;"}\
 [Changing course]{style="font-size: 18px; font-weight: bold;"}
 
 **What Turkey wanted:** To bring prices under control and rebuild trust in the lira.\

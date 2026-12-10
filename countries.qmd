@@ -98,4 +98,4 @@ From 2011 to 2015, Switzerland's central bank promised that its franc (Switzerla
 Holding the franc steady meant Switzerland's interest rates had to serve that goal, not its own economy. In 2015, it stopped holding the franc steady, and the franc jumped sharply in a single day. Switzerland had switched sides: it now gives up a stable exchange rate instead.
 :::
 
-No country has all three. Each one gives up a different goal, depending on what it values most.
+## No country has all three. Each one gives up a different goal, depending on what it values most.
